@@ -21,13 +21,16 @@ export function drawHud(ctx, state, w, h) {
   const tangent = state.track.points[player.sampleIndex];
   const headingDot = Math.cos(player.angle) * tangent.tx + Math.sin(player.angle) * tangent.ty;
   if (state.phase === 'racing' && headingDot < -0.55 && Math.abs(player.speed) > 60) {
-    drawBanner(ctx, '⚠ WRONG WAY!', w, h);
+    drawBanner(ctx, '⚠ WRONG WAY — T TO RESET', w, h);
+  } else if (state.phase === 'racing' && player.surface === 'grass'
+    && Math.abs(player.speed) < 40 && state.raceTime > 5) {
+    drawBanner(ctx, 'STUCK? PRESS T', w, h);
   }
   if (state.phase === 'countdown') drawCountdown(ctx, state, w, h);
   ctx.save();
   ctx.fillStyle = 'rgba(255,255,255,0.75)';
   ctx.font = '600 14px system-ui, sans-serif'; ctx.textAlign = 'center';
-  ctx.fillText('WASD / arrows drive · SHIFT drift · SPACE item · P pause · M mute', w / 2, h - 14);
+  ctx.fillText('WASD drive · SHIFT drift · SPACE item · T reset to track · P pause · M mute', w / 2, h - 14);
   ctx.restore();
 }
 
@@ -247,9 +250,9 @@ function drawCountdown(ctx, state, w, h) {
   const lit = remaining > 2.4 ? 1 : remaining > 1.6 ? 2 : remaining > 0.8 ? 3 : 3;
   ctx.save();
   ctx.fillStyle = 'rgba(10,10,30,0.55)';
-  roundRect(ctx, w / 2 - 170, h * 0.16, 340, 150, 22); ctx.fill();
+  roundRect(ctx, w / 2 - 230, h * 0.16, 460, 186, 22); ctx.fill();
   ctx.strokeStyle = 'rgba(253,224,71,0.6)'; ctx.lineWidth = 3;
-  roundRect(ctx, w / 2 - 170, h * 0.16, 340, 150, 22); ctx.stroke();
+  roundRect(ctx, w / 2 - 230, h * 0.16, 460, 186, 22); ctx.stroke();
   ctx.fillStyle = '#fff'; ctx.font = '900 30px system-ui, sans-serif'; ctx.textAlign = 'center';
   ctx.fillText('READY…', w / 2, h * 0.16 + 44);
   for (let i = 0; i < 3; i++) {
@@ -261,6 +264,10 @@ function drawCountdown(ctx, state, w, h) {
     ctx.fillStyle = 'rgba(255,255,255,0.5)';
     ctx.beginPath(); ctx.ellipse(x - 10, y - 11, 9, 6, -0.6, 0, TAU); ctx.fill();
   }
+  ctx.fillStyle = '#fde68a'; ctx.font = '700 16px system-ui, sans-serif';
+  ctx.fillText('Press W just before lights-out: ROCKET START', w / 2, h * 0.16 + 152);
+  ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.font = '600 14px system-ui, sans-serif';
+  ctx.fillText('Hold it from the first light and you bog down', w / 2, h * 0.16 + 172);
   ctx.restore();
 }
 
@@ -295,7 +302,7 @@ export function drawMenu(ctx, state, w, h) {
   panel(ctx, w / 2 - 370, h - 196, 740, 76, 'rgba(15,18,40,0.88)');
   ctx.fillStyle = '#fff'; ctx.font = '600 18px system-ui, sans-serif';
   ctx.fillText('WASD / arrows drive · hold SHIFT + steer to drift, release for boost', w / 2, h - 166);
-  ctx.fillText('SPACE fires your item · ? boxes favour racers behind · cut the dirt SHORTCUT', w / 2, h - 138);
+  ctx.fillText('SPACE item · ? boxes favour racers behind · T resets · cut the SHORTCUT', w / 2, h - 138);
   // Start button.
   const pulse = 1 + Math.sin(state.time * 4) * 0.025;
   ctx.save();

@@ -54,6 +54,9 @@ export const RACE = {
   driftChargeSeconds: 1.15,
   itemBoxRespawn: 6,
   spinSeconds: 1.15,
+  rocketWindowSeconds: 0.85, // press the throttle this late for a rocket start
+  rocketBoostSeconds: 1.15,
+  boggedSeconds: 0.9,        // holding it from the first light bogs you down
 };
 
 export function rollItem(position, rand) {

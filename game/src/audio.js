@@ -81,6 +81,9 @@ export class SoundBank {
     switch (event.type) {
       case 'countBeep': this.tone(440, 0.16, 'square', 0.12); break;
       case 'go': this.tone(880, 0.5, 'square', 0.16); this.tone(1320, 0.5, 'sine', 0.1, null, 0.02); break;
+      case 'rocket': this.noise(0.6, 0.18); this.tone(392, 0.6, 'sawtooth', 0.09, 1568); break;
+      case 'bogged': this.tone(196, 0.55, 'square', 0.12, 98); this.noise(0.3, 0.08); break;
+      case 'reset': this.tone(659, 0.22, 'triangle', 0.13, 988); break;
       case 'pickup': this.tone(740, 0.1, 'triangle', 0.14, 1180); break;
       case 'itemReady': this.tone(988, 0.12, 'triangle', 0.15); this.tone(1319, 0.18, 'triangle', 0.15, null, 0.09); break;
       case 'boost': case 'pad': this.noise(0.45, 0.16); this.tone(300, 0.45, 'sawtooth', 0.07, 900); break;

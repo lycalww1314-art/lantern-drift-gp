@@ -8,7 +8,8 @@
 
 ## How to race
 
-- **WASD / arrow keys** drive, **SHIFT + steer** drifts (release for a charged boost — hold longer for the pink max tier), **SPACE** fires your item, **P** pauses, **M** mutes, **R** restarts. Mouse and touch work too: hold a side to steer, tap to use an item.
+- **WASD / arrow keys** drive, **SHIFT + steer** drifts (release for a charged boost — hold longer for the pink max tier), **SPACE** fires your item, **T** resets a stranded kart to the track, **P** pauses, **M** mutes, **R** restarts. Mouse and touch work too: hold a side to steer, tap to use an item.
+- **The start is a skill shot:** press the throttle just before lights-out for a rocket-start boost; hold it from the first light and the engine bogs down. Some rivals nail their start too.
 - **Items** read before they hit: flame boost and triple flame for speed, a bubble shield that eats one hit, an ink slick dropped behind you, and a seeker lantern that homes on the kart ahead and spins it exactly once. The further back you run, the better the box treats you.
 - **The track** rewards learning: a grandstand home straight, a lantern hairpin with a dirt **SHORTCUT** chord, a market chicane, a lakeside sweeper, and blue boost pads on the brave lines. Grass is slow; dirt is nearly as fast as asphalt but narrow.
 - Live standings with gaps, a minimap with every kart, lap and best-lap timers, wrong-way warning, procedural engine/item/music audio, and a podium results screen with everyone's times.

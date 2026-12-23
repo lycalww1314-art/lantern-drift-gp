@@ -2,7 +2,7 @@
 // leans into your speed, menu / countdown / race / podium flow, and the
 // ?shot= staging used for the entry screenshots.
 
-import { createRace, stepRace, startCountdown, playerKart, updatePositions } from './race.js';
+import { createRace, stepRace, startCountdown, playerKart, updatePositions, resetToTrack } from './race.js';
 import { makeCamera, drawWorld } from './render.js';
 import { drawHud, drawMenu, drawResults, drawPaused } from './hud.js';
 import { Input } from './input.js';
@@ -38,6 +38,8 @@ const input = new Input(canvas, (action, x, y) => {
   sound.ensureStarted();
   if (action === 'start') {
     if (state.phase === 'menu' || state.phase === 'finished') beginRace();
+  } else if (action === 'reset') {
+    if (resetToTrack(state, playerKart(state))) announce('Back on track.');
   } else if (action === 'restart') {
     if (state.phase !== 'menu') beginRace();
   } else if (action === 'pause') {
@@ -120,4 +122,4 @@ function frame(now) {
 requestAnimationFrame(frame);
 
 // Test hook: lets a headless check drive a whole race and read the result.
-window.__lanternDrift = { state, stepRace, startCountdown, autopilotInput };
+window.__lanternDrift = { state, stepRace, startCountdown, autopilotInput, resetToTrack };

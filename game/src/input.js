@@ -14,6 +14,7 @@ export class Input {
       this.keys.add(k);
       if (k === ' ' || k === 'enter') this.itemQueued = true;
       if (k === 'enter') onAction('start');
+      if (k === 't') onAction('reset');
       if (k === 'r') onAction('restart');
       if (k === 'p' || k === 'escape') onAction('pause');
       if (k === 'm') onAction('mute');

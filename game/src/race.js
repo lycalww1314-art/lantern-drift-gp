@@ -47,6 +47,7 @@ function makeKart(racer, i, track) {
     offroad: false, surface: 'asphalt', wheelSpin: 0, steerVis: 0,
     aiLane: (i % 3 - 1) * 34, aiWobble: i * 1.7, aiItemDelay: 0, aiMistake: 0,
     stuckTime: 0, lastProgress: 0,
+    startPressAt: null, boggedTime: 0, resetCooldown: 0,
   };
 }
 
@@ -63,19 +64,66 @@ export function say(state, text, seconds = 2.2) {
   state.messageUntil = state.time + seconds;
 }
 
+// Put a stranded kart back on the centre line at its current progress:
+// facing the right way, stationary, briefly invulnerable. Progress and
+// lap are untouched, so resetting can never gain ground — it only trades
+// a standstill restart for being stuck in the grass facing backwards.
+export function resetToTrack(state, kart) {
+  if (state.phase !== 'racing' || kart.finished || kart.resetCooldown > 0) return false;
+  const s = sampleAt(state.track, kart.sampleIndex, 0);
+  kart.x = s.x; kart.y = s.y; kart.angle = s.angle;
+  kart.vx = 0; kart.vy = 0; kart.speed = 0;
+  kart.lateral = 0; kart.surface = 'asphalt'; kart.offroad = false;
+  kart.drifting = false; kart.driftCharge = 0; kart.driftTier = 0;
+  kart.boostTime = 0; kart.spinTime = 0; kart.boggedTime = 0;
+  kart.invulnTime = Math.max(kart.invulnTime, 1.2);
+  kart.resetCooldown = 2;
+  kart.lastProgress = state.raceTime;
+  burst(state, kart.x, kart.y, '#fde68a', 14, 170);
+  if (kart.isPlayer) {
+    say(state, 'BACK ON TRACK', 1.2);
+    state.events.push({ type: 'reset' });
+  }
+  return true;
+}
+
 // One simulation step. `input` is the player's controls; AI karts decide
 // their own inside aiControls.
 export function stepRace(state, dt, input) {
   state.time += dt;
   if (state.phase === 'countdown') {
+    // Rocket start: the moment you first press the throttle is remembered.
+    // Press inside the final window and hold for a boost off the line;
+    // hold it from the first light and the engine bogs down instead.
+    // Releasing clears the press, so you can lift and try again.
+    const player = state.karts[0];
+    if (input && input.throttle > 0) {
+      if (player.startPressAt === null) player.startPressAt = state.countdown;
+    } else player.startPressAt = null;
     const before = Math.ceil(state.countdown);
     state.countdown -= dt;
     if (Math.ceil(state.countdown) !== before && state.countdown > 0) state.events.push({ type: 'countBeep' });
     if (state.countdown <= 0) {
       state.phase = 'racing';
       state.events.push({ type: 'go' });
-      say(state, 'GO!', 1.1);
       for (const k of state.karts) k.lapStart = 0;
+      // Some rivals nail their start too, so the field leaves together.
+      for (const k of state.karts.slice(1)) {
+        if (state.rand() < 0.35) { k.boostTime = 0.55 + state.rand() * 0.35; k.boostPower = 0.6; }
+      }
+      if (player.startPressAt !== null && input && input.throttle > 0
+        && player.startPressAt <= RACE.rocketWindowSeconds) {
+        player.boostTime = RACE.rocketBoostSeconds;
+        player.boostPower = 0.85;
+        say(state, 'ROCKET START!', 1.4);
+        state.events.push({ type: 'rocket' });
+      } else if (player.startPressAt !== null && input && input.throttle > 0
+        && player.startPressAt > 1.6) {
+        player.boggedTime = RACE.boggedSeconds;
+        say(state, 'BOGGED DOWN!', 1.4);
+        state.events.push({ type: 'bogged' });
+      } else say(state, 'GO!', 1.1);
+      player.startPressAt = null;
     }
     updateParticles(state, dt);
     return;
@@ -101,6 +149,8 @@ function driveKart(state, kart, c, dt) {
   kart.boostTime = Math.max(0, kart.boostTime - dt);
   kart.shieldTime = Math.max(0, kart.shieldTime - dt);
   kart.invulnTime = Math.max(0, kart.invulnTime - dt);
+  kart.boggedTime = Math.max(0, kart.boggedTime - dt);
+  kart.resetCooldown = Math.max(0, kart.resetCooldown - dt);
   if (kart.itemRolling > 0) {
     kart.itemRolling -= dt;
     if (kart.itemRolling <= 0) {
@@ -129,6 +179,7 @@ function driveKart(state, kart, c, dt) {
     : RACE.topSpeed * kart.skill * (kart.isPlayer ? 1 : (kart.aiPace || 1));
   if (kart.surface === 'grass') top = Math.min(top, RACE.offroadSpeed);
   if (kart.surface === 'dirt') top = Math.min(top, RACE.topSpeed * 0.94);
+  if (kart.boggedTime > 0) top = Math.min(top, 170);
 
   // Steering: no turn at a standstill, full lock once rolling; drifting
   // turns harder and charges a boost the longer you hold the slide.
@@ -150,7 +201,7 @@ function driveKart(state, kart, c, dt) {
 
   const fx = Math.cos(kart.angle), fy = Math.sin(kart.angle);
   if (c.throttle > 0) {
-    const power = RACE.accel * (boosting ? 1.7 : 1) * c.throttle;
+    const power = RACE.accel * (boosting ? 1.7 : 1) * (kart.boggedTime > 0 ? 0.35 : 1) * c.throttle;
     kart.vx += fx * power * dt; kart.vy += fy * power * dt;
   } else if (c.throttle < 0) {
     if (forwardSpeed > 24) { kart.vx -= fx * RACE.brake * dt; kart.vy -= fy * RACE.brake * dt; }
